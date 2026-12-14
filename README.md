@@ -171,8 +171,11 @@ Review a batch of uncommitted changes file by file. `:diff-review` opens the fir
 | `:diff-review`      | Start a review, or restart it from the top                   |
 | `]g` / `[g`         | Next / previous change in the current file                   |
 | `Space+v`           | Approve the file (saves it first if needed) and go to the next |
+| `Space+i`           | Toggle the inline diff on or off                             |
 | `]r` / `[r`         | Next / previous file in the review, without approving        |
 | `:diff-review-stop` | Stop reviewing                                               |
+
+The inline diff shows what each change removed right in the buffer: the old lines sit in red just above the code that replaced them, and added or changed lines get a green background. It stays editable, and the old lines update as you type, so you can rewrite a change and compare against what was there. Use `:reset-diff-change` to put a hunk back the way it was. It isn't tied to reviews; it works in any file with a diff, and stays on across files until you toggle it off. Set `inline-diff = true` under `[editor]` to start with it on. The old lines come from the same diff base the gutter uses, which is `HEAD`.
 
 The queue is re-read from `git status` on every step, so a file that changes again after you approved it comes back for another look. Deleted and binary files can't be opened, so a read-only placeholder buffer takes their place, saying what changed and listing the review keys. Approve or skip them like any other file. Approving a renamed file stages both sides of the rename. If a file was changed on disk after you loaded it, approving refuses to save over that change.
 

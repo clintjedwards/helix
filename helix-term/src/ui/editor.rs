@@ -23,7 +23,7 @@ use helix_core::{
     visual_offset_from_block, Change, Position, Range, Selection, Transaction,
 };
 use helix_view::{
-    annotations::diagnostics::DiagnosticFilter,
+    annotations::{diagnostics::DiagnosticFilter, inline_diff::InlineDiff},
     document::{Mode, SCRATCH_BUFFER_NAME},
     editor::{CompleteAction, CursorShapeConfig},
     graphics::{Color, CursorKind, Modifier, Rect, Style},
@@ -94,7 +94,20 @@ impl EditorView {
         let view_offset = doc.view_offset(view.id);
 
         let text_annotations = view.text_annotations(doc, Some(theme));
+        let inline_diff = InlineDiff::new(doc, view.inner_width(doc));
         let mut decorations = DecorationManager::default();
+
+        if let Some(diff) = &inline_diff {
+            // Only the background is used so the line keeps its syntax colors. Themes without a
+            // background for this fall back to the gutter's `diff.plus`, which has none, and
+            // added lines are left alone.
+            if let Some(bg) = theme.get("diff.plus.inline").bg {
+                decorations.add_decoration(text_decorations::inline_diff::AddedLines {
+                    diff,
+                    style: Style::default().bg(bg),
+                });
+            }
+        }
 
         if is_focused && config.cursorline {
             decorations.add_decoration(Self::cursorline(doc, view, theme));
@@ -215,6 +228,15 @@ impl EditorView {
             inline_diagnostic_config,
             config.end_of_line_diagnostics,
         ));
+        // Must come after the diagnostics, matching the order their rows are reserved in
+        // `View::text_annotations`.
+        if let Some(diff) = &inline_diff {
+            decorations.add_decoration(text_decorations::inline_diff::RemovedLines::new(
+                diff,
+                doc.text(),
+                theme.get("diff.minus.inline"),
+            ));
+        }
         render_document(
             surface,
             inner,

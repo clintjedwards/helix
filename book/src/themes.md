@@ -278,8 +278,10 @@ See also [#2380]
 - `diff` - version control changes
   - `plus` - additions
     - `gutter` - gutter indicator
+    - `inline` - background of added lines when `inline-diff` is on (only `bg` is used)
   - `minus` - deletions
     - `gutter` - gutter indicator
+    - `inline` - removed lines shown when `inline-diff` is on
   - `delta` - modifications
     - `moved` - renamed or moved files/changes
     - `conflict` - merge conflicts

@@ -114,6 +114,10 @@
 | `syntax_symbol_picker` | Open symbol picker from syntax information |  |
 | `lsp_or_syntax_symbol_picker` | Open symbol picker from LSP or syntax information | normal: `` <space>s ``, select: `` <space>s `` |
 | `changed_file_picker` | Open changed file picker | normal: `` <space>g ``, select: `` <space>g `` |
+| `diff_review_approve` | Approve the file under diff review (git add) and go to the next | normal: `` <space>v ``, select: `` <space>v `` |
+| `diff_review_next_file` | Go to the next file in the diff review | normal: `` ]r ``, select: `` ]r `` |
+| `diff_review_prev_file` | Go to the previous file in the diff review | normal: `` [r ``, select: `` [r `` |
+| `toggle_inline_diff` | Toggle showing removed lines inline | normal: `` <space>i ``, select: `` <space>i `` |
 | `git_permalink` | Copy GitHub permalink for current selection to clipboard | normal: `` <space>l ``, select: `` <space>l `` |
 | `select_references_to_symbol_under_cursor` | Select symbol references | normal: `` <space>h ``, select: `` <space>h `` |
 | `workspace_symbol_picker` | Open workspace symbol picker |  |

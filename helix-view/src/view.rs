@@ -1,6 +1,6 @@
 use crate::{
     align_view,
-    annotations::diagnostics::InlineDiagnostics,
+    annotations::{diagnostics::InlineDiagnostics, inline_diff::InlineDiff},
     document::{DocumentColorSwatches, DocumentInlayHints},
     editor::{GutterConfig, GutterType},
     graphics::Rect,
@@ -511,6 +511,13 @@ impl View {
                 doc.view_offset(self.id).horizontal_offset,
                 config,
             ));
+        }
+
+        // Added after the diagnostics so removed lines sit right above the code that replaced
+        // them, below any diagnostics for the line before. The decorations that draw both are
+        // added in the same order.
+        if let Some(inline_diff) = InlineDiff::new(doc, width) {
+            text_annotations.add_line_annotation(inline_diff.line_annotation(doc.text().clone()));
         }
 
         text_annotations

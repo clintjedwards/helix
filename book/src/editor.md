@@ -67,6 +67,7 @@
 | `indent-style` | Global fallback indent style: `spaces` or `tabs`. Overridden by language-specific config, `.editorconfig`, and file auto-detection. When set to `spaces`, `tab-width` controls the number of spaces inserted. | `spaces` |
 | `jump-label-alphabet` | The characters that are used to generate two character jump labels. Characters at the start of the alphabet are used first. | `"abcdefghijklmnopqrstuvwxyz"` |
 | `end-of-line-diagnostics` | Minimum severity of diagnostics to render at the end of the line. Set to `disable` to disable entirely. Refer to the setting about `inline-diagnostics` for more details | `"hint"` |
+| `inline-diff` | Show the lines removed since the diff base (usually `HEAD`) inline, above the code that replaced them. Toggle with `Space+i` or `:toggle inline-diff` | `false` |
 | `clipboard-provider` | Which API to use for clipboard interaction. One of `pasteboard` (MacOS), `wayland`, `x-clip`, `x-sel`, `win32-yank`, `termux`, `tmux`, `windows`, `termcode`, `none`, or a custom command set. | Platform and environment specific. |
 | `editor-config` | Whether to read settings from [EditorConfig](https://editorconfig.org) files | `true` |
 | `rainbow-brackets` | Whether to render rainbow colors for matching brackets. Requires tree-sitter `rainbows.scm` queries for the language. | `false` |

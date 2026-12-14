@@ -57,6 +57,8 @@
 | `:reload-all`, `:rla` | Discard changes and reload all documents from the source files. |
 | `:update`, `:u` | Write changes only if the file has been modified. |
 | `:lsp-workspace-command` | Open workspace command picker |
+| `:diff-review` | Review unstaged changes file by file, from the top. Approving a file stages it |
+| `:diff-review-stop` | Stop the running diff review |
 | `:lsp-restart` | Restarts the given language servers, or all language servers that are used by the current file if no arguments are supplied |
 | `:lsp-stop` | Stops the given language servers, or all language servers that are used by the current file if no arguments are supplied |
 | `:lsp-info` | Show status of language servers configured for the current document. Press Enter to restart the selected server. |

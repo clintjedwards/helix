@@ -22,7 +22,7 @@
 "operator" = "base05"
 "ui.virtual" = "base03"
 "ui.virtual.jump-label" = { fg = "base08", modifiers = ["bold"] }
-"ui.virtual.ruler" = {bg = "base01"} 
+"ui.virtual.ruler" = {bg = "base01"}
 "ui.text.focus" = "base05"
 "variable" = "base05"
 "variable.other.member" = "base0D"
@@ -53,6 +53,8 @@
 "diff.plus" = "base0B"
 "diff.delta" = "base09"
 "diff.minus" = "base08"
+"diff.plus.inline" = { bg = "diff_plus_bg" }
+"diff.minus.inline" = { fg = "base08", bg = "diff_minus_bg" }
 
 "diagnostic" = { modifiers = ["underlined"] }
 "diagnostic.error" = { underline = { color = "base08", style = "curl" } }
@@ -88,3 +90,5 @@ base0E = "#cc99cc" # Pastel Magenta
 base0F = "#d65d0e" # Strong Orange
 slate = "#3d5166" # Muted Blue (Selections)
 slate_light = "#4b5d73" # Lighter Muted Blue (Primary Selection)
+diff_plus_bg = "#48503c" # Muted Green (Added lines in inline diffs)
+diff_minus_bg = "#573f40" # Muted Red (Removed lines in inline diffs)

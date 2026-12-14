@@ -5,6 +5,7 @@ use helix_core::graphemes::Grapheme;
 use helix_core::str_utils::char_to_byte_idx;
 use helix_core::syntax::{self, HighlightEvent, Highlighter, OverlayHighlights};
 use helix_core::text_annotations::TextAnnotations;
+use helix_core::unicode::width::UnicodeWidthChar;
 use helix_core::{visual_offset_from_block, Position, RopeSlice};
 use helix_stdx::rope::RopeSliceExt;
 use helix_view::editor::{WhitespaceConfig, WhitespaceRenderValue};
@@ -414,12 +415,19 @@ impl<'a> TextRenderer<'a> {
         }
     }
 
+    /// Maps a visual row to a screen row, or `None` when it's scrolled off the top. Visual rows
+    /// count the rows scrolled above the top of the view, like `LinePos::visual_line` does, which
+    /// happens when the view starts partway through a line's virtual lines.
+    fn screen_row(&self, row: u16) -> Option<u16> {
+        let row = (row as usize).checked_sub(self.offset.row)?;
+        Some(self.viewport.y + row as u16)
+    }
+
+    /// Draws `string` at column `x` of the screen and visual row `y`.
     pub fn set_string(&mut self, x: u16, y: u16, string: impl AsRef<str>, style: Style) {
-        if (y as usize) < self.offset.row {
-            return;
+        if let Some(y) = self.screen_row(y) {
+            self.surface.set_string(x, y, string, style)
         }
-        self.surface
-            .set_string(x, y + self.viewport.y, string, style)
     }
 
     pub fn set_stringn(
@@ -430,18 +438,67 @@ impl<'a> TextRenderer<'a> {
         width: usize,
         style: Style,
     ) {
-        if (y as usize) < self.offset.row {
+        if let Some(y) = self.screen_row(y) {
+            self.surface.set_stringn(x, y, string, width, style);
+        }
+    }
+
+    /// The screen area of a visual row, or `None` when it's off screen. `row` counts like
+    /// `LinePos::visual_line`, so it includes rows scrolled above the top of the view.
+    fn row_area(&self, row: u16) -> Option<Rect> {
+        let y = self.screen_row(row)?;
+        (y < self.viewport.bottom()).then(|| Rect::new(self.viewport.x, y, self.viewport.width, 1))
+    }
+
+    /// Sets `style` across a whole visual row.
+    pub fn set_row_style(&mut self, row: u16, style: Style) {
+        if let Some(area) = self.row_area(row) {
+            self.surface.set_style(area, style);
+        }
+    }
+
+    /// Fills a virtual row with `style` and draws `text` in it, scrolled sideways along with the
+    /// document. `text` should have no tabs or control characters.
+    pub fn draw_virtual_row(&mut self, row: u16, text: &str, style: Style) {
+        let Some(area) = self.row_area(row) else {
+            return;
+        };
+        self.surface.set_style(area, style);
+
+        // Skip the columns scrolled off to the left. A wide char cut in half by the edge is
+        // dropped and its visible half left blank.
+        let mut col = 0;
+        let mut start = text.len();
+        for (idx, ch) in text.char_indices() {
+            if col >= self.offset.col {
+                start = idx;
+                break;
+            }
+            col += ch.width().unwrap_or(0);
+        }
+        let pad = (col - self.offset.col.min(col)) as u16;
+        if pad >= area.width {
             return;
         }
-        self.surface
-            .set_stringn(x, y + self.viewport.y, string, width, style);
+        self.surface.set_stringn(
+            area.x + pad,
+            area.y,
+            &text[start..],
+            (area.width - pad) as usize,
+            style,
+        );
     }
 
     /// Sets the style of an area **within the text viewport* this accounts
-    /// both for the renderers vertical offset and its viewport
+    /// both for the renderers vertical offset and its viewport. `area.y` is a visual row.
     pub fn set_style(&mut self, mut area: Rect, style: Style) {
-        area = area.clip_top(self.offset.row as u16);
-        area.y += self.viewport.y;
+        // Drop the rows scrolled off the top, then move the rest onto the screen.
+        let hidden = (self.offset.row as u16).saturating_sub(area.y);
+        area = area.clip_top(hidden);
+        let Some(y) = self.screen_row(area.y) else {
+            return;
+        };
+        area.y = y;
         self.surface.set_style(area, style);
     }
 
@@ -456,18 +513,11 @@ impl<'a> TextRenderer<'a> {
         ellipsis: bool,
         truncate_start: bool,
     ) -> (u16, u16) {
-        if (y as usize) < self.offset.row {
+        let Some(y) = self.screen_row(y) else {
             return (x, y);
-        }
-        self.surface.set_string_truncated(
-            x,
-            y + self.viewport.y,
-            string,
-            width,
-            style,
-            ellipsis,
-            truncate_start,
-        )
+        };
+        self.surface
+            .set_string_truncated(x, y, string, width, style, ellipsis, truncate_start)
     }
 }
 

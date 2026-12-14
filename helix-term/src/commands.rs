@@ -422,6 +422,7 @@ impl MappableCommand {
         diff_review_approve, "Approve the file under diff review (git add) and go to the next",
         diff_review_next_file, "Go to the next file in the diff review",
         diff_review_prev_file, "Go to the previous file in the diff review",
+        toggle_inline_diff, "Toggle showing removed lines inline",
         git_permalink, "Copy GitHub permalink for current selection to clipboard",
         select_references_to_symbol_under_cursor, "Select symbol references",
         workspace_symbol_picker, "Open workspace symbol picker",
@@ -3714,6 +3715,23 @@ fn changed_file_picker(cx: &mut Context) {
             }
         });
     cx.push_layer(Box::new(overlaid(picker)));
+}
+
+/// Same as `:toggle inline-diff`, as a command so it can be bound to a key.
+fn toggle_inline_diff(cx: &mut Context) {
+    let mut config = cx.editor.pending_config_snapshot();
+    config.inline_diff = !config.inline_diff;
+    let status = if config.inline_diff {
+        "Inline diff on"
+    } else {
+        "Inline diff off"
+    };
+    match cx.editor.update_config(Box::new(config)) {
+        Ok(()) => cx.editor.set_status(status),
+        Err(err) => cx
+            .editor
+            .set_error(format!("Couldn't toggle inline diff: {err}")),
+    }
 }
 
 fn git_permalink(cx: &mut Context) {
